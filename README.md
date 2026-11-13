@@ -8,9 +8,9 @@
 
 | 방법 | 설명 | 로컬 검증 Recall@10 | Kaggle Recall@10 |
 |---|---|---|---|
-| BM25 | sparse 행렬로 구현한 Okapi BM25 (k1=1.5, b=0.75) | 0.3795 | TODO |
-| Dense (학습 없음) | `facebook/contriever-msmarco`, mean pooling, cosine | 0.3790 | TODO |
-| Fine-tuning (MNRL) | 위 모델을 (리뷰 5개, 정답 상품) 쌍으로 contrastive 학습 | 0.6375 | TODO |
+| BM25 | sparse 행렬로 구현한 Okapi BM25 (k1=1.5, b=0.75) | 0.3795 | 0.4086 |
+| Dense (학습 없음) | `facebook/contriever-msmarco`, mean pooling, cosine | 0.3790 | 0.40819 |
+| Fine-tuning (MNRL) | 위 모델을 (리뷰 5개, 정답 상품) 쌍으로 contrastive 학습 | 0.6375 | 0.63702 |
 
 - query: 리뷰 5개를 순서대로 이어 붙인다. 문서: `title + store + features + description`.
 - 검증: `train_gold.json`을 시드 42로 18,000/2,000으로 나눠 측정하고, 후보는 카탈로그 50,000개 전체를 쓴다.
@@ -79,4 +79,4 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 ## 9. TODO
 - 최종 모델 선정 후 전체 파이프라인을 `.sh` 하나로 실행하도록 정리
-- Kaggle 점수 기입, 체크포인트 외부 링크 추가
+- 체크포인트 외부 링크 추가 (Kaggle 점수는 기입 완료)
