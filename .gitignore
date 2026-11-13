@@ -1,0 +1,19 @@
+# 가상환경, 캐시
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# 대용량 데이터와 과제 자료 (Git에 올리지 않는다)
+project_release/
+context/
+spec/
+
+# 모델 체크포인트, 중간 산출물, 제출 CSV (외부 저장소에 올리고 README에 링크)
+results/models/
+results/cache/
+results/*.csv
+*.pt
+*.safetensors
+*.npy
+*.pkl
+req_no_torch.txt
