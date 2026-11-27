@@ -27,3 +27,12 @@
 | 2026-11-26 | Fine-tuned bi-encoder v3 (contriever-msmarco, MNRL) | A1 / tsfd_f200 / bs64 lr2e-05 ep3/3 batching=mixed:0.75 hn=0 aug=False pseudo=None | 0.6645 | - | val 2000; epoch은 val로 선택; GPU NVIDIA GeForce RTX 5070 Ti; 기준 mix75_e3 0.6755 |
 | 2026-11-26 | Fine-tuned bi-encoder v3 (contriever-msmarco, MNRL) | A1 / B3 / bs64 lr2e-05 ep3/3 batching=mixed:0.75 hn=0 aug=False pseudo=mix75_e3 | 0.6735 | - | val 2000; epoch은 val로 선택; GPU NVIDIA GeForce RTX 5070 Ti; 기준 mix75_e3 0.6755 |
 | 2026-11-26 | Multi-stage v3 (mix75_e3 -> CE B) | K=50 / neg 7 from zeroshot top50 / ep3/3 / beta 2.0 | 0.6875 | - | val 2000; epoch, beta는 val로 선택; GPU NVIDIA GeForce RTX 5070 Ti |
+| 2026-11-27 | LTR v4 (LambdaMART over mix75_e3+mix50_e6+ft15 + BM25) | 후보 z(dense)+0.1z(BM25) top200 / 특징 25개 / lambdarank 300회 lr0.05 leaves31 | 0.7055 | 0.7136 | val 2000 5-fold OOF; 앙상블 단독 0.689 대비 {'diff': 0.0165, 'lo': 0.001, 'hi': 0.03}; 제출 sub_v4_ltr_mix75_e3+mix50_e6+ft15_k200_w0.1.csv |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (TF-IDF, 10위 자리 교체, 항상) | 가장 닮은 train 리뷰 묶음 1개의 상품을 top-10에 없으면 10위에 넣음 | 0.6930 | 0.73038 | val은 손해만 측정(val 정답은 train 상품이 아님); 넣은 query val 78.3% / test 64.3%; LTR 단독 Kaggle 0.71366 대비 +1.67%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (TF-IDF, 10위, margin 상위 10%) | 1·2위 유사도 차이 >= 0.0501 (val 90% 분위수)일 때만 | 0.7045 | 0.71930 | 넣은 query val 5.5% / test 5.2%; +0.56%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (TF-IDF, 9·10위 2자리, 항상) | 닮은 train 묶음 상위 2개 | 0.6815 | 0.73401 | 넣은 query val 94.3% / test 89.0%; +2.03%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (dense mix75_e3, 10위, 항상) | query 벡터끼리 cosine | 0.6930 | 0.73280 | 넣은 query val 65.2% / test 55.2%; +1.91%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (dense mix75_e3, 9·10위, 항상) | 상위 2개 | 0.6835 | - | 넣은 query val 88.3% / test 83.6% |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse = z(TF-IDF)+z(dense), 10위, 항상) | query별 풀 안 z-score 합 | 0.6950 | - | 넣은 query val 69.8% / test 55.8% |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse, 9·10위, 항상) | 상위 2개 | 0.6835 | - | 넣은 query val 90.6% / test 84.4% |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse, 8~10위, 항상) | 상위 3개 | 0.6700 | - | 넣은 query val 97.3% / test 94.8% |
