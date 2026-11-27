@@ -32,7 +32,7 @@
 | 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (TF-IDF, 10위, margin 상위 10%) | 1·2위 유사도 차이 >= 0.0501 (val 90% 분위수)일 때만 | 0.7045 | 0.71930 | 넣은 query val 5.5% / test 5.2%; +0.56%p |
 | 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (TF-IDF, 9·10위 2자리, 항상) | 닮은 train 묶음 상위 2개 | 0.6815 | 0.73401 | 넣은 query val 94.3% / test 89.0%; +2.03%p |
 | 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (dense mix75_e3, 10위, 항상) | query 벡터끼리 cosine | 0.6930 | 0.73280 | 넣은 query val 65.2% / test 55.2%; +1.91%p |
-| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (dense mix75_e3, 9·10위, 항상) | 상위 2개 | 0.6835 | - | 넣은 query val 88.3% / test 83.6% |
-| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse = z(TF-IDF)+z(dense), 10위, 항상) | query별 풀 안 z-score 합 | 0.6950 | - | 넣은 query val 69.8% / test 55.8% |
-| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse, 9·10위, 항상) | 상위 2개 | 0.6835 | - | 넣은 query val 90.6% / test 84.4% |
-| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse, 8~10위, 항상) | 상위 3개 | 0.6700 | - | 넣은 query val 97.3% / test 94.8% |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (dense mix75_e3, 9·10위, 항상) | 상위 2개 | 0.6835 | 0.73451 | 넣은 query val 88.3% / test 83.6%; LTR 단독 대비 +2.09%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse = z(TF-IDF)+z(dense), 10위, 항상) | query별 풀 안 z-score 합 | 0.6950 | 0.73783 | 넣은 query val 69.8% / test 55.8%; LTR 단독 대비 +2.42%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse, 9·10위, 항상) | 상위 2개 | 0.6835 | 0.74247 | 넣은 query val 90.6% / test 84.4%; LTR 단독 대비 +2.88%p |
+| 2026-11-27 | LTR v4 + train 리뷰 증거 v2 (fuse, 8~10위, 항상) | 상위 3개 | 0.6700 | 0.74317 | 넣은 query val 97.3% / test 94.8%; LTR 단독 대비 +2.95%p, 현재 최고 |
