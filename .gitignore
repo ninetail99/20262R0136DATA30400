@@ -12,6 +12,7 @@ spec/
 results/models/
 results/cache/
 results/*.csv
+results/submitted/*.csv
 *.pt
 *.safetensors
 *.npy
