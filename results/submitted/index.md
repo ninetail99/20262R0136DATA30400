@@ -43,3 +43,6 @@
 | 2026-12-06_0.81820_ce_ev-dense-v3-n3-p.csv | 0.81820 | 2026-12-06 | CE + 증거 v3 dense 3자리 + 증거 자리 보호 (현재 최고) | sub_v4_ltr_mix75_e6_aug_twksfd_attn+mix75_e6_aug_tsfdwk_attn+rand_e6_aug_twksfd_attn+mix75_e6_aug_twksfd_ssl0.5_k200_w0.1_twksfd_ce_B_crossfit_n15_lse_e2_twksfd_ev-dense-mix75_e6_aug_twksfd_ssl0.5-n3-q0-t0.5-h0.75-p.csv | e1869268 | md5 확인(생성 후 다시 쓰이지 않음) |
 | 2026-12-06_0.84157_mlp-lin-e20.csv | 0.84157 | 2026-12-06 | MLP ranker 선형(epoch 20, 시드 5개) | sub_v5_mlp-v1-lin-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | 374f00ef | md5 확인(생성 후 다시 쓰이지 않음) |
 | 2026-12-06_0.84630_mlp-h32-e20.csv | 0.84630 | 2026-12-06 | MLP ranker 은닉층 32(epoch 20, 시드 5개) 현재 최고 | sub_v5_mlp-v1-h32-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | 840d14d5 | md5 확인(생성 후 다시 쓰이지 않음) |
+| 2026-12-06_0.84751_mlp-v1-ens.csv | 0.84751 | 2026-12-06 | MLP ranker 분할 1개 + 앙상블(선형+32+64-64) | sub_v5_mlp-v1e-ens-lin+h32+h64-64-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | a1a165e5 | md5 확인(생성 후 다시 쓰이지 않음) |
+| 2026-12-06_0.84933_mlp-v2-h32.csv | 0.84933 | 2026-12-06 | MLP ranker 분할 3개 + 은닉층 32 | sub_v5_mlp-v2-h32-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | 9e938be7 | md5 확인(생성 후 다시 쓰이지 않음) |
+| 2026-12-06_0.85094_mlp-v2-ens.csv | 0.85094 | 2026-12-06 | MLP ranker 분할 3개 + 앙상블(선형+32+64-64) (현재 최고) | sub_v5_mlp-v2-ens-lin+h32+h64-64-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | c2eec91b | md5 확인(생성 후 다시 쓰이지 않음) |

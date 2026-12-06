@@ -378,5 +378,35 @@
   "source": "sub_v5_mlp-v1-h32-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv",
   "md5": "840d14d5f66b240aaf523cfb407cd66e",
   "check": "md5 확인(생성 후 다시 쓰이지 않음)"
+ },
+ {
+  "file": "2026-12-06_0.84751_mlp-v1-ens.csv",
+  "kaggle": "0.84751",
+  "date": "2026-12-06",
+  "label": "mlp-v1-ens",
+  "note": "MLP ranker 분할 1개 + 앙상블(선형+32+64-64)",
+  "source": "sub_v5_mlp-v1e-ens-lin+h32+h64-64-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv",
+  "md5": "a1a165e5515eba665a73ed2a6c88f050",
+  "check": "md5 확인(생성 후 다시 쓰이지 않음)"
+ },
+ {
+  "file": "2026-12-06_0.84933_mlp-v2-h32.csv",
+  "kaggle": "0.84933",
+  "date": "2026-12-06",
+  "label": "mlp-v2-h32",
+  "note": "MLP ranker 분할 3개 + 은닉층 32",
+  "source": "sub_v5_mlp-v2-h32-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv",
+  "md5": "9e938be7e18a75a20d9d28fb55d55c75",
+  "check": "md5 확인(생성 후 다시 쓰이지 않음)"
+ },
+ {
+  "file": "2026-12-06_0.85094_mlp-v2-ens.csv",
+  "kaggle": "0.85094",
+  "date": "2026-12-06",
+  "label": "mlp-v2-ens",
+  "note": "MLP ranker 분할 3개 + 앙상블(선형+32+64-64) (현재 최고)",
+  "source": "sub_v5_mlp-v2-ens-lin+h32+h64-64-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv",
+  "md5": "c2eec91b00081f0c7ba94aedd8dbbe63",
+  "check": "md5 확인(생성 후 다시 쓰이지 않음)"
  }
 ]
