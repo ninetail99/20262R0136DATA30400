@@ -358,5 +358,25 @@
   "source": "sub_v4_ltr_mix75_e6_aug_twksfd_attn+mix75_e6_aug_tsfdwk_attn+rand_e6_aug_twksfd_attn+mix75_e6_aug_twksfd_ssl0.5_k200_w0.1_twksfd_ce_B_crossfit_n15_lse_e2_twksfd_ev-dense-mix75_e6_aug_twksfd_ssl0.5-n3-q0-t0.5-h0.75-p.csv",
   "md5": "e18692682d96ddcd38ac62a9a2edece8",
   "check": "md5 확인(생성 후 다시 쓰이지 않음)"
+ },
+ {
+  "file": "2026-12-06_0.84157_mlp-lin-e20.csv",
+  "kaggle": "0.84157",
+  "date": "2026-12-06",
+  "label": "mlp-lin-e20",
+  "note": "MLP ranker 선형(epoch 20, 시드 5개)",
+  "source": "sub_v5_mlp-v1-lin-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv",
+  "md5": "374f00efac72d088e93e0ad99104f418",
+  "check": "md5 확인(생성 후 다시 쓰이지 않음)"
+ },
+ {
+  "file": "2026-12-06_0.84630_mlp-h32-e20.csv",
+  "kaggle": "0.84630",
+  "date": "2026-12-06",
+  "label": "mlp-h32-e20",
+  "note": "MLP ranker 은닉층 32(epoch 20, 시드 5개) 현재 최고",
+  "source": "sub_v5_mlp-v1-h32-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv",
+  "md5": "840d14d5f66b240aaf523cfb407cd66e",
+  "check": "md5 확인(생성 후 다시 쓰이지 않음)"
  }
 ]
