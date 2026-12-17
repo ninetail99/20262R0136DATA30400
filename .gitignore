@@ -18,3 +18,6 @@ results/submitted/*.csv
 *.npy
 *.pkl
 req_no_torch.txt
+
+# AWS upload bundles (copies of data and results, made on demand)
+results/aws_upload/
