@@ -89,6 +89,10 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 
 두 가지 스크립트가 있다. Kaggle 제출용 csv를 재현하려면 A(reproduce.sh), 학습부터 전부 다시 돌리려면 B(train_all.sh)를 사용한다.
 
+**실행 위치**: 저장소를 clone한 폴더(이 README가 있는 루트)에서 터미널을 열고 `bash reproduce.sh`처럼 실행한다.
+- 스크립트는 시작할 때 자기 폴더로 이동하므로 다른 폴더에서 `bash <저장소 경로>/reproduce.sh`로 실행해도 된다. 단 Drive 묶음(tar)은 반드시 저장소 루트에서 푼다.
+- Linux, macOS: 기본 터미널. Windows: **Git Bash**(PowerShell과 cmd에는 `bash`가 없다). WSL에서 실행하면 Windows와 다른 리눅스 환경이므로 그 안에서 `setup.sh`부터 새로 설치된다.
+
 ### A. 빠른 재현: `bash reproduce.sh` (최종 단계 약 3~5분 + 처음 한 번 환경 설치, 제출 CSV와 md5 일치 확인)
 1. 5절의 과제 데이터를 `project_release/`에 둔다.
 2. 7절의 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
