@@ -145,7 +145,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 
 ## 7. 외부 저장소 (Google Drive)
 - 링크: https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing
-- 세 파일을 받아 프로젝트 루트에 둔다. `repro_final.tar`는 `tar -xf repro_final.tar`, 1단계 모델은 `tar -xf models_stage1.tar`, LLM 기록은 `tar -xzf llm_logs.tar.gz`로 풀면 `results/` 아래 제자리에 들어간다.
+- 필요한 파일을 받아 저장소 루트에 두고 그 자리에서 푼다: `tar -xf repro_final.tar`, `tar -xf models_stage1.tar`, `tar -xzf llm_logs.tar.gz`, `tar -xzf project_release.tar.gz`. 각각 `results/`, `project_release/` 아래 제자리에 들어간다.
 
 | 파일 | 크기 | 내용 | 쓰는 곳 |
 |---|---|---|---|
