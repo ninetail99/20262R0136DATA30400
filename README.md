@@ -132,7 +132,20 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 - GPU 연산은 완전히 결정적이지 않아서 다시 학습하면 점수가 소수점 단위로 달라질 수 있다. 제출 CSV를 그대로 확인하려면 A를 쓴다.
 - 실제 학습에서는 이 스크립트를 처음부터 끝까지 한 번에 돌리지 않았다. 로컬과 AWS에서 병렬로 작업하느라 각 단계를 같은 노트북 코드로 따로 실행해 최종 모델을 만들었다(학습 장소는 아래 표).
 - LLM 문서 확장은 다시 호출하지 않고, 이미 만들어 둔 `results/llm/expansions.json`(Drive)을 읽는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
-- results에서 최종 csv 파일 이름: 
+- 최종 CSV 파일 이름은 A와 같다(아래 "출력 파일"). 이 스크립트는 중간 단계(LTR, cross-encoder contriever)의 비교용 CSV도 `results/`에 몇 개 더 쓴다.
+
+### 출력 파일 (A, B 공통)
+
+`results/`에 CSV가 여러 개 생긴다. **Kaggle 최종 제출 파일은 `results/2022140050_final.csv`** 하나이고, 나머지는 같은 실행이 함께 쓰는 비교용이다.
+
+| 파일 (`results/` 아래) | 내용 | Kaggle |
+|---|---|---|
+| **`2022140050_final.csv`** | **최종 제출 파일.** 스크립트가 아래 앙상블 CSV를 이 이름으로 복사하고 md5를 확인한다 | **0.86010** |
+| `sub_v6_mlp-v3-all4-s5-ens-lin+h32+h64-64-e20_ceens-contriever+electra+minilm12+roberta.csv` | 노트북이 쓰는 원본 이름 (MLP 선형+32+64-64 앙상블). 위 파일과 내용이 같다 | 0.86010 |
+| `sub_v6_mlp-v3-all4-s5-h32-e20_ceens-contriever+electra+minilm12+roberta.csv` | 비교용: MLP 은닉층 32 하나만 | 0.85960 |
+| `sub_v6_ltr_..._ceens-contriever+electra+minilm12+roberta.csv` | 비교용: MLP 앞 단계(LTR + cross-encoder 앙상블 융합 순서) | – |
+
+- 노트북을 Run All로 직접 돌리면 복사 단계가 없으므로 `sub_v6_mlp-v3-all4-s5-ens-...csv`가 최종 파일이다.
 
 ### 최종 모델을 학습한 곳
 
