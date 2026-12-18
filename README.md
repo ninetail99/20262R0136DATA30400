@@ -42,12 +42,13 @@
 src/multi_stage_ver6.ipynb   최종 파이프라인 (설정 셀 c02의 DO 스위치로 단계 선택, 기본값 = 최종 CSV 재현)
 src/llm_expand_ver1.ipynb    GPT-4o mini 문서 확장 (재현 때는 API를 다시 부르지 않고 저장된 결과를 읽음)
 src/tools/nbrun.py           노트북 코드 셀을 차례로 실행하고 설정을 덮어쓰는 도구 (두 스크립트가 사용)
+setup.sh                     환경 설정: 프로젝트 안 .venv에 torch CUDA 빌드와 패키지 설치
 reproduce.sh                 빠른 재현: Drive의 학습 결과로 Kaggle 제출 CSV를 다시 만들고 md5 확인 (약 3분)
 train_all.sh                 전체 과정: 모든 모델 학습 -> 추론 -> 제출 CSV (약 40시간)
 requirements.txt             패키지 버전 (pip freeze)
 ```
 
-Git에 업로드 X: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 기록, 제출 파일). 재현에 필요한 결과물은 아래 Google Drive에 있다.
+Git에 올리지 않은 것: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 기록, 제출 파일). 재현에 필요한 결과물은 아래 Google Drive에 있다.
 
 ## 4. 환경 설정
 
@@ -58,23 +59,31 @@ Git에 업로드 X: `project_release/`(과제 데이터), `results/`(체크포�
 | torch | 2.14.1+cu130 | 2.10.0+cu128 |
 | 주요 패키지 | transformers 5.22.2, sentence-transformers 6.3.0, lightgbm 4.7.0, scikit-learn 1.9.1, nltk 3.10.4 | 같은 노트북을 그대로 실행 |
 
-위 표는 프로젝트를 진행 한 학습 및 추론 환경이며, 재현용 환경설정을 위해 다른 스크립트를 실행하기에 앞서 가장 먼저 환경설정용 setup.sh를 실행하여야 한다.
-
-**torch는 CUDA 빌드를 먼저 설치해야 한다.** `requirements.txt`의 `torch==2.14.1+cu130`은 PyPI에 없어서 `pip install -r`만으로는 설치되지 않는다.
+위 표는 이 프로젝트를 학습·추론한 환경이다. 재현할 때는 아래 `setup.sh`가 프로젝트 안에 가상환경을 만들어 같은 버전을 설치한다.
 
 ```bash
-python -m venv .venv
-source .venv/Scripts/activate          # Linux: source .venv/bin/activate
-python -m pip install -U pip
-pip install torch --index-url https://download.pytorch.org/whl/cu130
-grep -v '^torch' requirements.txt > req_no_torch.txt
-pip install -r req_no_torch.txt --upgrade-strategy only-if-needed
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # +cu130, True
+bash setup.sh                     # 프로젝트 안에 .venv를 만들고 torch 2.14.1 CUDA 13.0 빌드 -> requirements.txt 순서로 설치
+TORCH_CUDA=cu128 bash setup.sh    # NVIDIA 드라이버가 CUDA 13을 지원하지 않으면(약 580 미만) 다른 CUDA 빌드
+PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개발·확인 환경 Python 3.14.6)
 ```
+
+- `reproduce.sh`와 `train_all.sh`는 `.venv`가 없으면 `setup.sh`를 먼저 자동으로 실행하고, 있으면 설치 없이 그 `.venv`를 쓴다. 그래서 따로 실행하지 않아도 된다. 다른 파이썬을 쓰려면 `PY=<파이썬 경로> bash reproduce.sh`
+- torch를 먼저 따로 설치하는 이유: `requirements.txt`의 `torch==2.14.1+cu130`은 PyPI에 없고 PyTorch 저장소(`https://download.pytorch.org/whl/cu130`)에만 있다.
+- 처음 실행할 때 Hugging Face 모델(토크나이저 등)과 NLTK 데이터(`punkt`, `stopwords`)를 자동으로 내려받으므로 인터넷 연결이 필요하다.
 
 ## 5. 데이터 배치
 
-과제 파일(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)을 프로젝트 루트의 `project_release/`에 둔다. 노트북은 상위 경로로 올라가며 `project_release/catalog.json`을 찾으므로 별도로 노트북 내에서 경로를 지정할 필요는 없다. // 이거 지금 어떻게되는거임?
+과제 데이터(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)는 수업(Kaggle 대회)에서 제공된 파일이라 저장소와 Drive에 다시 올리지 않았다. 받은 파일 그대로 프로젝트 루트의 `project_release/`에 둔다.
+
+```
+<프로젝트 루트>/
+  project_release/catalog.json, train_gold.json, test_queries.json, category_taxonomy.txt
+  results/        (Drive 묶음을 풀면 생기고, 실행 결과도 여기에 쓴다)
+  src/ ...
+```
+
+- 경로는 자동으로 찾는다: 노트북(또는 스크립트)을 실행한 폴더에서 시작해 상위 폴더로 올라가며 `project_release/catalog.json`이 있는 폴더를 찾고, 그 폴더를 프로젝트 루트로 삼는다. 결과는 그 아래 `results/`에 쓴다. 그래서 노트북 안의 경로를 고칠 필요가 없다.
+- 데이터를 다른 곳에 두려면 환경변수 `DATA_DIR`에 데이터 폴더를 지정한다. 이때 결과는 실행한 폴더 아래 `results/`에 쓴다.
 
 ## 6. 재현 방법
 
@@ -84,14 +93,14 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 1. 5절의 과제 데이터를 `project_release/`에 둔다.
 2. 7절의 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
    - 반드시 tar로 푼다. 캐시 파일 이름에 체크포인트의 수정 시각이 들어 있어서 수정 시각이 바뀌면 캐시를 못 찾는다. `reproduce.sh`가 묶음 목록(`results/repro_manifest.json`)과 크기·수정 시각을 먼저 확인한다.
-3. `bash reproduce.sh` (Windows는 Git Bash. 파이썬 경로를 바꾸려면 `PY=.venv/Scripts/python.exe bash reproduce.sh`)
+3. `bash reproduce.sh` (Windows는 Git Bash. `.venv`가 없으면 `setup.sh`가 먼저 실행된다)
    - 하는 일: 저장된 쌍 점수로 cross-encoder 앙상블의 β를 val에서 고르고 → MLP ranker를 학습(CPU) → test 추론 → `results/2022140050_final.csv`
    - 노트북 `src/multi_stage_ver6.ipynb`를 기본 설정 그대로 Run All 해도 같다(설정 셀 `DO`의 기본값이 이 단계만 켜 둔다).
 4. 결과 CSV의 md5가 Kaggle에 낸 파일과 같은지 스크립트가 확인한다: `c1934e2c71d7ca3eede9bd81fde5a76a`
    - 확인한 환경: 저장소를 새로 clone한 폴더에서 위 순서대로 실행(2026-12-18, 로컬 5070 Ti, Python 3.14.6).
 
 ### B. 전체 과정: `bash train_all.sh` (RTX 5070 Ti 기준 약 40시간)
-과제 데이터와 `results/llm/expansions.json`(7절 `llm_logs.tar.gz` 또는 `repro_final.tar`에 들어 있음)만 있는 빈 `results/`에서 시작한다.
+과제 데이터와 `results/llm/expansions.json`(7절 `llm_logs.tar.gz` 또는 `repro_final.tar`에 들어 있음)만 있는 빈 `results/`에서 시작한다. CUDA GPU가 필요하다.
 
 | 순서 | 단계 (`DO` 스위치) | 내용 | 시간 (5070 Ti, 어림) |
 |---|---|---|---|
@@ -102,8 +111,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 | 5 | `ce_ens`, `ranker` | CE 앙상블 β 선택 + MLP ranker 학습과 최종 CSV | 약 1시간 |
 
 - GPU 연산은 완전히 결정적이지 않아서 다시 학습하면 점수가 소수점 단위로 달라질 수 있다. 제출 CSV를 그대로 확인하려면 A를 쓴다.
-- 실제 학습 과정에서는 이 스크립트를 처음부터 끝까지 한 번에 돌린 것이 아니라 AWS 및 로컬 환경에서 병렬 작업을 위해 각 단계는 같은 노트북 코드로 따로 실행해 최종 모델을 만들었고, 일부는 AWS에서 학습했다(아래 표).
-- LLM 문서 확장은 다시 호출하지 않는다. 이미 생성이 끝난 상태로 파일로 존재한다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
+- 실제 학습에서는 이 스크립트를 처음부터 끝까지 한 번에 돌리지 않았다. 로컬과 AWS에서 병렬로 작업하느라 각 단계를 같은 노트북 코드로 따로 실행해 최종 모델을 만들었다(학습 장소는 아래 표).
+- LLM 문서 확장은 다시 호출하지 않고, 이미 만들어 둔 `results/llm/expansions.json`(Drive)을 읽는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
 
 ### 최종 모델을 학습한 곳
 

@@ -6,7 +6,13 @@
 # GPU 연산이 완전히 결정적이지 않아서 결과가 제출 CSV와 소수점 단위로 다를 수 있다. 제출 CSV를 그대로 확인하려면 reproduce.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-PY=${PY:-python}
+# 파이썬: PY를 주지 않으면 프로젝트 가상환경 .venv를 쓴다 (없으면 setup.sh로 먼저 만든다)
+if [ -z "${PY:-}" ]; then
+  if [ ! -x .venv/bin/python ] && [ ! -x .venv/Scripts/python.exe ]; then
+    echo "=== 가상환경 .venv가 없어서 setup.sh로 먼저 설치해요"; bash setup.sh
+  fi
+  PY=.venv/bin/python; [ -x .venv/Scripts/python.exe ] && PY=.venv/Scripts/python.exe
+fi
 NB=src/multi_stage_ver6.ipynb
 OFF='DO = {k: False for k in DO}; '
 FINAL="results/sub_v6_mlp-v3-all4-s5-ens-lin+h32+h64-64-e20_ceens-contriever+electra+minilm12+roberta.csv"
