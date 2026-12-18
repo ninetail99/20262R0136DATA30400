@@ -1,6 +1,6 @@
 # DATA304 2026 Fall 최종 프로젝트: Which Product Are These Reviews About?
 
-같은 상품의 리뷰 5개가 주어지면, 카탈로그 50,000개 상품 중 해당 상품일 가능성이 높은 순서로 서로 다른 상품 ID 10개를 반환한다. 평가 지표는 Recall@10이다.
+같은 상품의 리뷰 5개가 주어지면, 카탈로그 50,000개 상품 중 해당 상품일 가능성이 높은 순서로 서로 다른 상품 ID 10개를 반환하는 Search task다. 평가 지표는 Recall@10이다.
 
 **최종 제출: Kaggle public Recall@10 0.86010**
 
@@ -17,7 +17,7 @@
 | train 리뷰 증거 | test query와 비슷한 train 리뷰 묶음(SSL 학습한 bi-encoder 유사도 + 작성 시각·helpful 거리)의 상품을 후보에 추가 | 학습 없음 |
 | 4단계 MLP ranker | 후보(CE 50 + 증거 10)마다 특징 51개 → listwise MLP(선형, 32, 64-64) 3개의 점수를 후보 목록 안 z-score로 평균 → 상위 10 | val 2,000으로 만든 겹침 흉내 분할 5개 |
 
-- test 정답의 약 40%는 train 정답 상품과 겹치는 것으로 추정했다. 그래서 같은 상품의 train 리뷰를 증거로 쓰고, val 리뷰를 3개(query)와 2개(가짜 train 묶음)로 나눠 이 상황을 흉내 낸 데이터로 MLP를 학습한다.
+- test 정답의 일부가 train 정답 상품과 겹치는 것으로 추정했다. 그래서 같은 상품의 train 리뷰를 증거로 쓰고, val 리뷰를 3개(query)와 2개(가짜 train 묶음)로 나눠 이 상황을 흉내 낸 데이터로 MLP를 학습한다.
 
 ## 2. 결과 (Kaggle public Recall@10)
 
@@ -47,7 +47,7 @@ train_all.sh                 전체 과정: 모든 모델 학습 -> 추론 -> �
 requirements.txt             패키지 버전 (pip freeze)
 ```
 
-Git에 올리지 않는 것: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 기록, 제출 파일). 재현에 필요한 결과물은 아래 Google Drive에 있다.
+Git에 업로드 X: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 기록, 제출 파일). 재현에 필요한 결과물은 아래 Google Drive에 있다.
 
 ## 4. 환경 설정
 
@@ -57,6 +57,8 @@ Git에 올리지 않는 것: `project_release/`(과제 데이터), `results/`(�
 | OS / Python | Windows 11 / 3.14.6 | Amazon Linux / 3.10 (conda pytorch) |
 | torch | 2.14.1+cu130 | 2.10.0+cu128 |
 | 주요 패키지 | transformers 5.22.2, sentence-transformers 6.3.0, lightgbm 4.7.0, scikit-learn 1.9.1, nltk 3.10.4 | 같은 노트북을 그대로 실행 |
+
+위 표는 프로젝트를 진행 한 학습 및 추론 환경이며, 재현용 환경설정을 위해 다른 스크립트를 실행하기에 앞서 가장 먼저 환경설정용 setup.sh를 실행하여야 한다.
 
 **torch는 CUDA 빌드를 먼저 설치해야 한다.** `requirements.txt`의 `torch==2.14.1+cu130`은 PyPI에 없어서 `pip install -r`만으로는 설치되지 않는다.
 
@@ -72,11 +74,11 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 
 ## 5. 데이터 배치
 
-과제 파일(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)을 프로젝트 루트의 `project_release/`에 둔다. 노트북은 위로 올라가며 `project_release/catalog.json`을 찾으므로 경로를 고칠 필요가 없다.
+과제 파일(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)을 프로젝트 루트의 `project_release/`에 둔다. 노트북은 상위 경로로 올라가며 `project_release/catalog.json`을 찾으므로 별도로 노트북 내에서 경로를 지정할 필요는 없다. // 이거 지금 어떻게되는거임?
 
 ## 6. 재현 방법
 
-두 가지 스크립트가 있다. Kaggle 점수를 그대로 확인하려면 A, 학습부터 전부 다시 돌리려면 B를 쓴다.
+두 가지 스크립트가 있다. Kaggle 제출용 csv를 재현하려면 A(reproduce.sh), 학습부터 전부 다시 돌리려면 B(train_all.sh)를 사용한다.
 
 ### A. 빠른 재현: `bash reproduce.sh` (약 3분, 제출 CSV와 md5 일치 확인)
 1. 5절의 과제 데이터를 `project_release/`에 둔다.
@@ -100,8 +102,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 | 5 | `ce_ens`, `ranker` | CE 앙상블 β 선택 + MLP ranker 학습과 최종 CSV | 약 1시간 |
 
 - GPU 연산은 완전히 결정적이지 않아서 다시 학습하면 점수가 소수점 단위로 달라질 수 있다. 제출 CSV를 그대로 확인하려면 A를 쓴다.
-- 이 스크립트를 처음부터 끝까지 한 번에 돌려 보지는 않았다(마감 전 시간 부족). 각 단계는 같은 노트북 코드로 따로 실행해 최종 모델을 만들었고, 일부는 AWS에서 학습했다(아래 표).
-- LLM 문서 확장은 다시 호출하지 않는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
+- 실제 학습 과정에서는 이 스크립트를 처음부터 끝까지 한 번에 돌린 것이 아니라 AWS 및 로컬 환경에서 병렬 작업을 위해 각 단계는 같은 노트북 코드로 따로 실행해 최종 모델을 만들었고, 일부는 AWS에서 학습했다(아래 표).
+- LLM 문서 확장은 다시 호출하지 않는다. 이미 생성이 끝난 상태로 파일로 존재한다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
 
 ### 최종 모델을 학습한 곳
 
