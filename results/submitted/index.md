@@ -46,3 +46,6 @@
 | 2026-12-06_0.84751_mlp-v1-ens.csv | 0.84751 | 2026-12-06 | MLP ranker 분할 1개 + 앙상블(선형+32+64-64) | sub_v5_mlp-v1e-ens-lin+h32+h64-64-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | a1a165e5 | md5 확인(생성 후 다시 쓰이지 않음) |
 | 2026-12-06_0.84933_mlp-v2-h32.csv | 0.84933 | 2026-12-06 | MLP ranker 분할 3개 + 은닉층 32 | sub_v5_mlp-v2-h32-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | 9e938be7 | md5 확인(생성 후 다시 쓰이지 않음) |
 | 2026-12-06_0.85094_mlp-v2-ens.csv | 0.85094 | 2026-12-06 | MLP ranker 분할 3개 + 앙상블(선형+32+64-64) | sub_v5_mlp-v2-ens-lin+h32+h64-64-e20_ce_B_crossfit_n15_lse_e2_twksfd.csv | c2eec91b | md5 확인(생성 후 다시 쓰이지 않음) |
+| 2026-12-18_0.85889_mlp-v3-electra-h32.csv | 0.85889 | 2026-12-18 | MLP ranker v3 은닉층 32, CE ELECTRA 하나 | sub_v6_mlp-v3-electra-h32-e20_ce_B_crossfit_n15_lse_e1_twksfd_bb-electra.csv | d0599998 | md5 확인(생성 후 다시 쓰이지 않음) |
+| 2026-12-18_0.85950_mlp-v3-all4-ens.csv | 0.85950 | 2026-12-18 | MLP ranker v3 앙상블(선형+32+64-64), CE 멤버 4개 | sub_v6_mlp-v3-all4-ens-lin+h32+h64-64-e20_ceens-contriever+electra+minilm12+roberta.csv | 5a35a6ce | md5 확인(생성 후 다시 쓰이지 않음) |
+| 2026-12-18_0.85980_mlp-v3-all4-h32.csv | 0.85980 | 2026-12-18 | MLP ranker v3 은닉층 32, CE 멤버 4개(contriever, ELECTRA, MiniLM-L12, RoBERTa) | sub_v6_mlp-v3-all4-h32-e20_ceens-contriever+electra+minilm12+roberta.csv | e262442a | md5 확인(생성 후 다시 쓰이지 않음) |
