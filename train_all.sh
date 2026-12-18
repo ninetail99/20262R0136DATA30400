@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 전체 과정: 처음부터 모든 모델을 학습하고 -> 추론 -> 제출 CSV를 만든다 (RTX 5070 Ti 16GB 기준 약 40시간)
-# 준비: README 5절의 과제 데이터를 project_release/에, results/llm/expansions.json(README 7절, LLM 문서 확장 결과. API는 다시 부르지 않는다)
+# 준비: README 5절의 과제 데이터를 project_release/에 둔다. LLM 문서 확장 결과 results/llm/expansions.json은 저장소에 들어 있다 (API는 다시 부르지 않는다)
 #       results/runs, results/cache는 비어 있어야 한다 (이미 있는 결과는 단계에 따라 건너뛰거나 다시 쓴다)
 # 각 단계는 src/multi_stage_ver6.ipynb의 코드 셀을 src/tools/nbrun.py로 차례로 실행하고, 설정 셀(c02) 뒤에서 DO 스위치만 바꾼다
 # GPU 연산이 완전히 결정적이지 않아서 결과가 제출 CSV와 소수점 단위로 다를 수 있다. 제출 CSV를 그대로 확인하려면 reproduce.sh
@@ -26,7 +26,7 @@ run() {   # run <이름> <설정 덮어쓰기 파이썬, 빈 문자열이면 노
 for f in catalog.json train_gold.json test_queries.json category_taxonomy.txt; do
   test -f "project_release/$f" || { echo "project_release/$f 가 없어요: 과제 데이터를 project_release/에 두세요 (README 5절, Google Drive https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing 의 project_release.tar.gz)"; exit 1; }
 done
-test -f results/llm/expansions.json || { echo "results/llm/expansions.json 이 없어요: Google Drive(https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)의 llm_logs.tar.gz를 프로젝트 루트에서 tar -xzf로 푸세요"; exit 1; }
+test -f results/llm/expansions.json || { echo "results/llm/expansions.json 이 없어요: 저장소에 들어 있는 파일이에요 (git clone을 확인하거나 Google Drive https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing 의 llm_logs.tar.gz를 tar -xzf로 푸세요)"; exit 1; }
 "$PY" -c "import torch; assert torch.cuda.is_available(), 'CUDA GPU가 필요해요'; print('torch', torch.__version__, torch.cuda.get_device_name(0))"
 
 # 1) bi-encoder 5개 + crossfit 반쪽 모델 2개 (약 6시간)

@@ -12,7 +12,8 @@ spec/
 results/models/
 results/cache/
 results/runs/
-results/llm/
+results/llm/*
+!results/llm/expansions.json
 results/*.tgz
 results/*.csv
 results/submitted/*.csv

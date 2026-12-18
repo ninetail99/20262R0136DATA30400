@@ -41,6 +41,7 @@
 ```
 src/multi_stage_ver6.ipynb   최종 파이프라인 (설정 셀 c02의 DO 스위치로 단계 선택, 기본값 = 최종 CSV 재현)
 src/llm_expand_ver1.ipynb    GPT-4o mini 문서 확장 (재현 때는 API를 다시 부르지 않고 저장된 결과를 읽음)
+results/llm/expansions.json  GPT-4o mini 문서 확장 결과 (상품 5만 개의 설명 1문장과 키워드, 14MB). 두 스크립트가 읽는다
 src/tools/nbrun.py           노트북 코드 셀을 차례로 실행하고 설정을 덮어쓰는 도구 (두 스크립트가 사용)
 setup.sh                     환경 설정: 프로젝트 안 .venv에 torch CUDA 빌드와 패키지 설치
 reproduce.sh                 빠른 재현: Drive의 학습 결과로 Kaggle 제출 CSV를 다시 만들고 md5 확인 (약 3분)
@@ -48,7 +49,7 @@ train_all.sh                 전체 과정: 모든 모델 학습 -> 추론 -> �
 requirements.txt             패키지 버전 (pip freeze)
 ```
 
-Git에 올리지 않은 것: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 기록, 제출 파일). 재현에 필요한 결과물은 아래 Google Drive에 있다.
+Git에 올리지 않은 것: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 프롬프트·출력 기록, 제출 파일. 단 `results/llm/expansions.json`은 저장소에 있다). 재현에 필요한 결과물은 아래 Google Drive에 있다.
 
 ## 4. 환경 설정
 
@@ -119,7 +120,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
    - 확인한 환경: 저장소를 새로 clone한 폴더에서 위 순서대로 실행(2026-12-18, 로컬 5070 Ti, Python 3.14.6).
 
 ### B. 전체 과정: `bash train_all.sh` (RTX 5070 Ti 기준 약 40시간)
-과제 데이터와 `results/llm/expansions.json`(7절 `llm_logs.tar.gz` 또는 `repro_final.tar`에 들어 있음)만 있는 빈 `results/`에서 시작한다. CUDA GPU가 필요하다. 환경은 A와 같다(`.venv`가 없으면 `setup.sh`가 자동으로 먼저 실행된다).
+저장소를 clone하고 5절의 과제 데이터만 두면 된다(LLM 문서 확장 결과 `results/llm/expansions.json`은 저장소에 들어 있다). 그 밖의 `results/`는 비어 있는 상태에서 시작한다. CUDA GPU가 필요하다. 환경은 A와 같다(`.venv`가 없으면 `setup.sh`가 자동으로 먼저 실행된다).
 
 | 순서 | 단계 (`DO` 스위치) | 내용 | 시간 (5070 Ti, 어림) |
 |---|---|---|---|
@@ -131,7 +132,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 
 - GPU 연산은 완전히 결정적이지 않아서 다시 학습하면 점수가 소수점 단위로 달라질 수 있다. 제출 CSV를 그대로 확인하려면 A를 쓴다.
 - 실제 학습에서는 이 스크립트를 처음부터 끝까지 한 번에 돌리지 않았다. 로컬과 AWS에서 병렬로 작업하느라 각 단계를 같은 노트북 코드로 따로 실행해 최종 모델을 만들었다(학습 장소는 아래 표).
-- LLM 문서 확장은 다시 호출하지 않고, 이미 만들어 둔 `results/llm/expansions.json`(Drive)을 읽는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
+- LLM 문서 확장은 다시 호출하지 않고, 저장소에 있는 `results/llm/expansions.json`을 읽는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
 - 최종 CSV 파일 이름은 A와 같다(아래 "출력 파일"). 이 스크립트는 중간 단계(LTR, cross-encoder contriever)의 비교용 CSV도 `results/`에 몇 개 더 쓴다.
 
 ### 출력 파일 (A, B 공통)
