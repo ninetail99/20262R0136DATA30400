@@ -73,7 +73,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 
 ## 5. 데이터 배치
 
-과제 데이터(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)는 수업 Kaggle 대회에서 공개된 파일이다. 받은 파일 그대로 프로젝트 루트의 `project_release/`에 둔다. 편의를 위해 7절 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에도 `project_release.tar.gz`로 올려 두었다(저장소 루트에서 `tar -xzf project_release.tar.gz`).
+과제 데이터(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)는 강의에서 제공된 파일이다. 받은 파일 그대로 프로젝트 루트의 `project_release/`에 둔다. 편의를 위해 7절 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에도 `project_release.tar.gz`로 올려 두었다(저장소 루트에서 `tar -xzf project_release.tar.gz`를 통해 다른 스크립트 실행 이전에 배치 필요).
 
 ```
 <프로젝트 루트>/
@@ -132,6 +132,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 - GPU 연산은 완전히 결정적이지 않아서 다시 학습하면 점수가 소수점 단위로 달라질 수 있다. 제출 CSV를 그대로 확인하려면 A를 쓴다.
 - 실제 학습에서는 이 스크립트를 처음부터 끝까지 한 번에 돌리지 않았다. 로컬과 AWS에서 병렬로 작업하느라 각 단계를 같은 노트북 코드로 따로 실행해 최종 모델을 만들었다(학습 장소는 아래 표).
 - LLM 문서 확장은 다시 호출하지 않고, 이미 만들어 둔 `results/llm/expansions.json`(Drive)을 읽는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
+- results에서 최종 csv 파일 이름: 
 
 ### 최종 모델을 학습한 곳
 
