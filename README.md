@@ -94,10 +94,11 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 - Linux, macOS: 기본 터미널. Windows: **Git Bash**(PowerShell과 cmd에는 `bash`가 없다). WSL에서 실행하면 Windows와 다른 리눅스 환경이므로 그 안에서 `setup.sh`부터 새로 설치된다.
 
 ### A. 빠른 재현: `bash reproduce.sh` (최종 단계 약 3~5분 + 처음 한 번 환경 설치, 제출 CSV와 md5 일치 확인)
+0. 환경: 따로 하지 않아도 된다. 3번에서 `.venv`가 없으면 `setup.sh`가 자동으로 먼저 실행된다(처음 한 번, 10~30분). 미리 설치하거나 torch CUDA 빌드를 바꾸려면 먼저 `bash setup.sh`(4절).
 1. 5절의 과제 데이터를 `project_release/`에 둔다.
 2. 7절의 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
    - 반드시 tar로 푼다. 캐시 파일 이름에 체크포인트의 수정 시각이 들어 있어서 수정 시각이 바뀌면 캐시를 못 찾는다. `reproduce.sh`가 묶음 목록(`results/repro_manifest.json`)과 크기·수정 시각을 먼저 확인한다.
-3. `bash reproduce.sh` (Windows는 Git Bash. `.venv`가 없으면 `setup.sh`가 먼저 실행된다)
+3. `bash reproduce.sh` (Windows는 Git Bash)
    - 하는 일: 저장된 쌍 점수로 cross-encoder 앙상블의 β를 val에서 고르고 → MLP ranker를 학습(CPU) → MLP로 test 추론 → `results/2022140050_final.csv`
    - 다시 계산하는 것과 저장된 값을 쓰는 것 (추론 시간의 대부분인 cross-encoder 채점은 저장된 점수를 쓴다):
 
@@ -117,7 +118,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
    - 확인한 환경: 저장소를 새로 clone한 폴더에서 위 순서대로 실행(2026-12-18, 로컬 5070 Ti, Python 3.14.6).
 
 ### B. 전체 과정: `bash train_all.sh` (RTX 5070 Ti 기준 약 40시간)
-과제 데이터와 `results/llm/expansions.json`(7절 `llm_logs.tar.gz` 또는 `repro_final.tar`에 들어 있음)만 있는 빈 `results/`에서 시작한다. CUDA GPU가 필요하다.
+과제 데이터와 `results/llm/expansions.json`(7절 `llm_logs.tar.gz` 또는 `repro_final.tar`에 들어 있음)만 있는 빈 `results/`에서 시작한다. CUDA GPU가 필요하다. 환경은 A와 같다(`.venv`가 없으면 `setup.sh`가 자동으로 먼저 실행된다).
 
 | 순서 | 단계 (`DO` 스위치) | 내용 | 시간 (5070 Ti, 어림) |
 |---|---|---|---|
