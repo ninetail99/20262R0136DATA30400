@@ -24,7 +24,7 @@ run() {   # run <이름> <설정 덮어쓰기 파이썬, 빈 문자열이면 노
 }
 
 for f in catalog.json train_gold.json test_queries.json category_taxonomy.txt; do
-  test -f "project_release/$f" || { echo "project_release/$f 가 없어요 (README 5절)"; exit 1; }
+  test -f "project_release/$f" || { echo "project_release/$f 가 없어요: 과제 데이터를 project_release/에 두세요 (README 5절, Google Drive https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing 의 project_release.tar.gz)"; exit 1; }
 done
 test -f results/llm/expansions.json || { echo "results/llm/expansions.json 이 없어요: Google Drive(https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)의 llm_logs.tar.gz를 프로젝트 루트에서 tar -xzf로 푸세요"; exit 1; }
 "$PY" -c "import torch; assert torch.cuda.is_available(), 'CUDA GPU가 필요해요'; print('torch', torch.__version__, torch.cuda.get_device_name(0))"

@@ -19,7 +19,7 @@ OUT=results/2022140050_final.csv
 EXPECT_MD5=c1934e2c71d7ca3eede9bd81fde5a76a          # Kaggle에 낸 최종 CSV의 md5
 
 for f in catalog.json train_gold.json test_queries.json category_taxonomy.txt; do
-  test -f "project_release/$f" || { echo "project_release/$f 가 없어요 (README 5절)"; exit 1; }
+  test -f "project_release/$f" || { echo "project_release/$f 가 없어요: 과제 데이터를 project_release/에 두세요 (README 5절, Google Drive https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing 의 project_release.tar.gz)"; exit 1; }
 done
 test -f results/repro_manifest.json || { echo "results/repro_manifest.json 이 없어요: Google Drive(https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)의 repro_final.tar를 프로젝트 루트에서 tar -xf로 푸세요"; exit 1; }
 

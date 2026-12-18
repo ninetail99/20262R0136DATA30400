@@ -73,7 +73,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 
 ## 5. 데이터 배치
 
-과제 데이터(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)는 수업(Kaggle 대회)에서 제공된 파일이라 저장소와 Drive에 다시 올리지 않았다. 받은 파일 그대로 프로젝트 루트의 `project_release/`에 둔다.
+과제 데이터(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)는 수업 Kaggle 대회에서 공개된 파일이다. 받은 파일 그대로 프로젝트 루트의 `project_release/`에 둔다. 편의를 위해 7절 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에도 `project_release.tar.gz`로 올려 두었다(저장소 루트에서 `tar -xzf project_release.tar.gz`).
 
 ```
 <프로젝트 루트>/
@@ -115,6 +115,7 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
    - 그래서 이 경로가 보장하는 것은 "Drive의 학습 결과에서 제출 CSV가 정확히 나온다"는 것이다. 체크포인트로 cross-encoder 채점부터 다시 하려면 B의 해당 단계를 실행한다(멤버당 수 시간, GPU 비결정성으로 소수점 단위 차이 가능).
    - 노트북 `src/multi_stage_ver6.ipynb`를 기본 설정 그대로 Run All 해도 같다(설정 셀 `DO`의 기본값이 이 단계만 켜 둔다).
 4. 결과 CSV의 md5가 Kaggle에 낸 파일과 같은지 스크립트가 확인한다: `c1934e2c71d7ca3eede9bd81fde5a76a`
+   - 스크립트는 이 값(`reproduce.sh`의 `EXPECT_MD5`)과 비교한다. Kaggle에 낸 파일 자체는 Drive의 `2022140050_final.csv`에 있으므로 직접 비교할 수도 있다: `md5sum results/2022140050_final.csv <받은 2022140050_final.csv>` 또는 `cmp` 두 파일
    - 확인한 환경: 저장소를 새로 clone한 폴더에서 위 순서대로 실행(2026-12-18, 로컬 5070 Ti, Python 3.14.6).
 
 ### B. 전체 과정: `bash train_all.sh` (RTX 5070 Ti 기준 약 40시간)
@@ -150,6 +151,8 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 |---|---|---|---|
 | `repro_final.tar` | 2.0 GB | 최종 단계가 읽는 파일 31개: cross-encoder 4개의 `best.pt`·`history.json`·val/test 쌍 점수, LTR 결과(`val.npz`, `test.npz`), MLP 후보·특징 캐시, `results/llm/expansions.json`, 목록 `results/repro_manifest.json`(크기·수정 시각·md5) | `reproduce.sh` |
 | `models_stage1.tar` | 2.9 GB | 1단계 bi-encoder 5개와 crossfit 반쪽 모델 2개의 `best.pt`·`history.json`·`log.txt` | 학습된 모델 공개용 (`reproduce.sh`에는 필요 없음) |
+| `2022140050_final.csv` | 1.5 MB | Kaggle에 낸 최종 제출 파일 (public Recall@10 0.86010, md5 `c1934e2c71d7ca3eede9bd81fde5a76a`) | `reproduce.sh` 결과와 직접 비교 |
+| `project_release.tar.gz` | 60 MB | 과제 데이터 4개(수업 Kaggle 대회 공개 데이터, 편의용 사본) | 5절 |
 | `llm_logs.tar.gz` | 33 MB | GPT-4o mini에 보낸 프롬프트와 받은 출력 전체(`prompts.jsonl`, `outputs.jsonl`), 호출 기록(`log.txt`, `meta.json`), 확장 결과(`expansions.json`) | 규칙 확인, `train_all.sh` |
 
 ## 8. 재현성과 규칙
