@@ -11,6 +11,9 @@ spec/
 # 모델 체크포인트, 중간 산출물, 제출 CSV (외부 저장소에 올리고 README에 링크)
 results/models/
 results/cache/
+results/runs/
+results/llm/
+results/*.tgz
 results/*.csv
 results/submitted/*.csv
 *.pt
