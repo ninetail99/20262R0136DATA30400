@@ -80,7 +80,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 
 ### A. 빠른 재현: `bash reproduce.sh` (약 3분, 제출 CSV와 md5 일치 확인)
 1. 5절의 과제 데이터를 `project_release/`에 둔다.
-2. 7절의 Google Drive에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
+2. 7절의 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
    - 반드시 tar로 푼다. 캐시 파일 이름에 체크포인트의 수정 시각이 들어 있어서 수정 시각이 바뀌면 캐시를 못 찾는다. `reproduce.sh`가 묶음 목록(`results/repro_manifest.json`)과 크기·수정 시각을 먼저 확인한다.
 3. `bash reproduce.sh` (Windows는 Git Bash. 파이썬 경로를 바꾸려면 `PY=.venv/Scripts/python.exe bash reproduce.sh`)
    - 하는 일: 저장된 쌍 점수로 cross-encoder 앙상블의 β를 val에서 고르고 → MLP ranker를 학습(CPU) → test 추론 → `results/2022140050_final.csv`
@@ -114,7 +114,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 | LTR, MLP ranker | 로컬 CPU |
 
 ## 7. 외부 저장소 (Google Drive)
-- 링크: TODO
+- 링크: https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing
+- 세 파일을 받아 프로젝트 루트에 둔다. `repro_final.tar`는 `tar -xf repro_final.tar`, 1단계 모델은 `tar -xf models_stage1.tar`, LLM 기록은 `tar -xzf llm_logs.tar.gz`로 풀면 `results/` 아래 제자리에 들어간다.
 
 | 파일 | 크기 | 내용 | 쓰는 곳 |
 |---|---|---|---|

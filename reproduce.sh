@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 빠른 재현: Kaggle 제출 CSV(public Recall@10 0.86010)를 Google Drive의 학습 결과로 다시 만든다 (약 3분)
 # 준비: README 5절의 과제 데이터를 project_release/에, README 7절의 repro_final.tar를 프로젝트 루트에서 `tar -xf repro_final.tar`로 푼다
+#       Google Drive: https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing
 # 하는 일: 저장된 cross-encoder 4개의 쌍 점수로 CE 앙상블 β를 고르고 -> MLP ranker를 학습(CPU) -> test 추론 -> 제출 CSV와 md5 비교
 # 노트북 src/multi_stage_ver6.ipynb를 기본 설정 그대로 Run All 해도 같다. 처음부터 전부 학습하려면 train_all.sh
 set -euo pipefail
@@ -14,7 +15,7 @@ EXPECT_MD5=c1934e2c71d7ca3eede9bd81fde5a76a          # Kaggle에 낸 최종 CSV�
 for f in catalog.json train_gold.json test_queries.json category_taxonomy.txt; do
   test -f "project_release/$f" || { echo "project_release/$f 가 없어요 (README 5절)"; exit 1; }
 done
-test -f results/repro_manifest.json || { echo "results/repro_manifest.json 이 없어요: README 7절의 repro_final.tar를 프로젝트 루트에서 tar로 푸세요"; exit 1; }
+test -f results/repro_manifest.json || { echo "results/repro_manifest.json 이 없어요: Google Drive(https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)의 repro_final.tar를 프로젝트 루트에서 tar -xf로 푸세요"; exit 1; }
 
 # 묶음 파일이 모두 있고 수정 시각이 보존됐는지 확인 (캐시 이름에 체크포인트 수정 시각이 들어 있다)
 "$PY" - <<'PYEOF'
