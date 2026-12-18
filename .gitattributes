@@ -1,0 +1,2 @@
+# run_all.sh는 Windows에서 받아도 LF 줄바꿈을 유지한다 (CRLF면 bash가 실패)
+*.sh text eol=lf
