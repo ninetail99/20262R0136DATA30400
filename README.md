@@ -2,56 +2,63 @@
 
 같은 상품의 리뷰 5개가 주어지면, 카탈로그 50,000개 상품 중 해당 상품일 가능성이 높은 순서로 서로 다른 상품 ID 10개를 반환한다. 평가 지표는 Recall@10이다.
 
-> **초안 (2026-12-17)**: 최종 제출 전에 CE 앙상블 결과, Google Drive 링크, 최종 CSV를 채운다. `TODO` 표시가 남은 항목이다.
+**최종 제출: Kaggle public Recall@10 0.86010**
 
 ## 1. 최종 방법 요약
 
-리뷰 5개 → 후보 생성 → 학습형 재순위 3단계 → 상위 10개. 자세한 설명은 보고서와 `report/pipeline_train_infer_12_17.md`에 있다.
+리뷰 5개 → 후보 생성 → 학습형 재순위 → 상위 10개.
 
 | 단계 | 방법 | 학습 데이터 |
 |---|---|---|
-| 상품 문서 | 카탈로그 필드 + GPT-4o mini가 메타데이터만 보고 만든 설명 1문장과 키워드(`results/llm/expansions.json`) | – |
-| 1단계 후보 생성 | bi-encoder 4개(`facebook/contriever-msmarco` 대조 학습) cosine 평균 + 0.1·BM25 → 상위 200개 | train 18,000 |
+| 상품 문서 | 카탈로그 필드 + GPT-4o mini가 **메타데이터만 보고** 만든 설명 1문장과 키워드. 필드 순서 title → what → keywords → store → features → description | – |
+| 1단계 후보 생성 | bi-encoder 4개(`facebook/contriever-msmarco`에서 대조 학습, 리뷰별 인코딩 + attention pooling) cosine 평균 + 0.1·BM25 → 상위 200개 | train 18,000 |
 | 2단계 LTR | LightGBM LambdaMART, 특징 27개 → 상위 50개 | val 2,000 (5-fold) |
-| 3단계 cross-encoder | (리뷰 1개, 상품 문서) 쌍 점수 → log-mean-exp → z(CE) + β·z(LTR). TODO: CE backbone 앙상블 구성 | train 18,000 |
-| train 리뷰 증거 | test query와 비슷한 train 리뷰 묶음(작성 시각·helpful 반영)의 상품을 후보에 추가 | 학습 없음 |
-| 4단계 MLP ranker | 후보(CE 50 + 증거 10)마다 특징 약 50개 → listwise MLP 3개의 앙상블 → 상위 10 | val 2,000 겹침 흉내 시뮬레이션 |
+| 3단계 cross-encoder 앙상블 | (리뷰 1개, 상품 문서) 쌍 점수 → log-mean-exp. backbone 4개(contriever, ELECTRA, MiniLM-L12, RoBERTa)의 점수를 query 안에서 표준화해 평균 → z(CE) + β·z(LTR) | train 18,000 (crossfit negative) |
+| train 리뷰 증거 | test query와 비슷한 train 리뷰 묶음(SSL 학습한 bi-encoder 유사도 + 작성 시각·helpful 거리)의 상품을 후보에 추가 | 학습 없음 |
+| 4단계 MLP ranker | 후보(CE 50 + 증거 10)마다 특징 51개 → listwise MLP(선형, 32, 64-64) 3개의 점수를 후보 목록 안 z-score로 평균 → 상위 10 | val 2,000으로 만든 겹침 흉내 분할 5개 |
+
+- test 정답의 약 40%는 train 정답 상품과 겹치는 것으로 추정했다. 그래서 같은 상품의 train 리뷰를 증거로 쓰고, val 리뷰를 3개(query)와 2개(가짜 train 묶음)로 나눠 이 상황을 흉내 낸 데이터로 MLP를 학습한다.
 
 ## 2. 결과 (Kaggle public Recall@10)
 
 | 방법 | 로컬 val R@10 | Kaggle |
 |---|---|---|
-| BM25 | 0.3795 | 0.4086 |
+| BM25 (Okapi, k1=1.5, b=0.75) | 0.3795 | 0.4086 |
 | Dense retrieval (contriever-msmarco, 학습 없음) | 0.3790 | 0.40819 |
 | Fine-tuning with learning-to-rank (bi-encoder MNRL, 3 epoch) | 0.6375 | 0.63702 |
-| 1단계 앙상블 + BM25 + LTR + cross-encoder | 0.743 | 0.76432 |
+| 1단계 앙상블 + BM25 + LTR | 0.7305 | – |
+| + cross-encoder (contriever) | 0.743 | 0.76432 |
 | + train 리뷰 증거 (매처 v3, 자리 보호) | – | 0.81820 |
 | + MLP ranker (분할 3개, 크기 앙상블) | 0.734 | 0.85094 |
-| TODO: + CE backbone 앙상블 (최종) | | |
+| + cross-encoder backbone 앙상블 4개 (MLP 분할 3개, h32) | 0.751 | 0.85980 |
+| **+ MLP 학습 분할 5개 (최종)** | **0.753** | **0.86010** |
 
-- 로컬 val은 `train_gold.json`을 시드 42로 섞은 앞 2,000개이고, 후보는 카탈로그 50,000개 전체다. 증거·MLP의 효과는 test 정답이 train 상품과 겹칠 때 생기므로 val로는 잴 수 없다(val 정답은 train 상품이 아님).
-- 모든 실험 기록: `results/experiments.md`. Kaggle 점수를 받은 CSV 목록: `results/submitted/index.md`
+- 로컬 val은 `train_gold.json`을 시드 42로 섞은 앞 2,000개이고, 후보는 카탈로그 50,000개 전체다.
+- 증거와 MLP의 이득은 test 정답이 train 상품과 겹칠 때 생기는데, val 정답은 train 상품이 아니라서 val R@10으로는 잘 드러나지 않는다(MLP 행의 val 값은 겹침 없는 val 5-fold OOF).
 
-## 3. 폴더 구조
+## 3. 저장소 구성
 
 ```
-src/multi_stage_ver6.ipynb   최종 파이프라인 (설정 셀의 DO 스위치로 단계 선택)
-src/llm_expand_ver1.ipynb    GPT-4o mini 문서 확장 (재현 때는 API를 다시 부르지 않음)
-src/three_base.ipynb         EDA와 baseline 3종 (BM25, dense, fine-tuning)
-src/multi_stage_ver1~5.ipynb 이전 버전 기록 (ver5 = Kaggle 0.85094 재현본)
-src/tools/nbrun.py           노트북 코드 셀을 차례로 실행하고 설정을 덮어쓰는 도구 (run_all.sh가 사용)
-src/archive_submission.py    Kaggle 점수를 받은 CSV 보관
-run_all.sh                   전체 재현 스크립트
-results/llm/                 LLM 프롬프트·출력 전체 (제출 규칙에 따라 보관)
-results/experiments.md       실험 기록
-report/                      파이프라인 설명, 흐름도, 시도 정리
+src/multi_stage_ver6.ipynb   최종 파이프라인 (설정 셀 c02의 DO 스위치로 단계 선택, 기본값 = 최종 CSV 재현)
+src/llm_expand_ver1.ipynb    GPT-4o mini 문서 확장 (재현 때는 API를 다시 부르지 않고 저장된 결과를 읽음)
+src/tools/nbrun.py           노트북 코드 셀을 차례로 실행하고 설정을 덮어쓰는 도구 (두 스크립트가 사용)
+reproduce.sh                 빠른 재현: Drive의 학습 결과로 Kaggle 제출 CSV를 다시 만들고 md5 확인 (약 3분)
+train_all.sh                 전체 과정: 모든 모델 학습 -> 추론 -> 제출 CSV (약 40시간)
+requirements.txt             패키지 버전 (pip freeze)
 ```
 
-Git에 올리지 않는 것: `project_release/`(과제 데이터), `results/runs/`(체크포인트, 점수), `results/cache/`(벡터 캐시), `results/*.csv`(제출 파일). 큰 파일은 아래 Google Drive에 둔다.
+Git에 올리지 않는 것: `project_release/`(과제 데이터), `results/`(체크포인트, 점수, 캐시, LLM 기록, 제출 파일). 재현에 필요한 결과물은 아래 Google Drive에 있다.
 
 ## 4. 환경 설정
 
-Windows 11, Python 3.14, NVIDIA RTX 5070 Ti(16GB)에서 개발했다. 일부 학습은 AWS SageMaker(L4 24GB, Python 3.10, torch 2.10)에서 돌렸다. **torch는 CUDA 빌드를 먼저 설치해야 한다.** `requirements.txt`의 `torch==2.14.1+cu130`은 PyPI에 없어서 `pip install -r`만으로는 설치되지 않는다.
+| | 로컬 (주 환경) | AWS SageMaker (일부 학습) |
+|---|---|---|
+| GPU | NVIDIA RTX 5070 Ti 16GB | NVIDIA L4 24GB |
+| OS / Python | Windows 11 / 3.14.6 | Amazon Linux / 3.10 (conda pytorch) |
+| torch | 2.14.1+cu130 | 2.10.0+cu128 |
+| 주요 패키지 | transformers 5.22.2, sentence-transformers 6.3.0, lightgbm 4.7.0, scikit-learn 1.9.1, nltk 3.10.4 | 같은 노트북을 그대로 실행 |
+
+**torch는 CUDA 빌드를 먼저 설치해야 한다.** `requirements.txt`의 `torch==2.14.1+cu130`은 PyPI에 없어서 `pip install -r`만으로는 설치되지 않는다.
 
 ```bash
 python -m venv .venv
@@ -65,41 +72,66 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 
 ## 5. 데이터 배치
 
-과제 파일(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)을 프로젝트 루트의 `project_release/`에 둔다. 노트북은 위로 올라가며 `project_release/catalog.json`을 찾으므로 경로를 고칠 필요가 없다(다른 위치는 환경변수 `DATA_DIR`).
+과제 파일(`catalog.json`, `train_gold.json`, `test_queries.json`, `category_taxonomy.txt`)을 프로젝트 루트의 `project_release/`에 둔다. 노트북은 위로 올라가며 `project_release/catalog.json`을 찾으므로 경로를 고칠 필요가 없다.
 
 ## 6. 재현 방법
 
-```bash
-bash run_all.sh            # 기본: Google Drive에서 받은 체크포인트·점수를 다시 쓰고, 없는 단계만 계산
-MODE=full bash run_all.sh  # 모든 모델을 처음부터 학습 (RTX 5070 Ti 기준 약 40시간, TODO 확정)
-```
+두 가지 스크립트가 있다. Kaggle 점수를 그대로 확인하려면 A, 학습부터 전부 다시 돌리려면 B를 쓴다.
 
-| 순서 | 단계 (`DO` 스위치) | 내용 | 시간 (5070 Ti) |
+### A. 빠른 재현: `bash reproduce.sh` (약 3분, 제출 CSV와 md5 일치 확인)
+1. 5절의 과제 데이터를 `project_release/`에 둔다.
+2. 7절의 Google Drive에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
+   - 반드시 tar로 푼다. 캐시 파일 이름에 체크포인트의 수정 시각이 들어 있어서 수정 시각이 바뀌면 캐시를 못 찾는다. `reproduce.sh`가 묶음 목록(`results/repro_manifest.json`)과 크기·수정 시각을 먼저 확인한다.
+3. `bash reproduce.sh` (Windows는 Git Bash. 파이썬 경로를 바꾸려면 `PY=.venv/Scripts/python.exe bash reproduce.sh`)
+   - 하는 일: 저장된 쌍 점수로 cross-encoder 앙상블의 β를 val에서 고르고 → MLP ranker를 학습(CPU) → test 추론 → `results/2022140050_final.csv`
+   - 노트북 `src/multi_stage_ver6.ipynb`를 기본 설정 그대로 Run All 해도 같다(설정 셀 `DO`의 기본값이 이 단계만 켜 둔다).
+4. 결과 CSV의 md5가 Kaggle에 낸 파일과 같은지 스크립트가 확인한다: `c1934e2c71d7ca3eede9bd81fde5a76a`
+   - 확인한 환경: 저장소를 새로 clone한 폴더에서 위 순서대로 실행(2026-12-18, 로컬 5070 Ti, Python 3.14.6).
+
+### B. 전체 과정: `bash train_all.sh` (RTX 5070 Ti 기준 약 40시간)
+과제 데이터와 `results/llm/expansions.json`(7절 `llm_logs.tar.gz` 또는 `repro_final.tar`에 들어 있음)만 있는 빈 `results/`에서 시작한다.
+
+| 순서 | 단계 (`DO` 스위치) | 내용 | 시간 (5070 Ti, 어림) |
 |---|---|---|---|
-| 1 | `s1_train`, `crossfit` | bi-encoder 5개(앙상블 4개 + LTR 리뷰 특징용 1개) + crossfit 반쪽 2개 | 약 6시간 |
+| 1 | `s1_train`, `crossfit` | bi-encoder 5개(1단계 앙상블 4개 + LTR 리뷰 특징용 1개) + crossfit 반쪽 모델 2개 | 약 6시간 |
 | 2 | `ltr` | BM25 + LTR, 후보 200 | 약 5분 |
-| 3 | `ce`, `ce_members` | cross-encoder 학습, val·test 재순위 (멤버마다) | 멤버당 약 3~7시간 |
-| 4 | `ce_ens` | CE 앙상블 val 비교와 β 선택 | 수 분 |
-| 5 | `ranker` | MLP ranker 학습과 test 제출 CSV | 약 25분 |
+| 3 | `ce`, `submit` | cross-encoder contriever 학습(2 epoch), val·test 재순위 | 약 9시간 |
+| 4 | `ce_members` | cross-encoder ELECTRA, MiniLM-L12, RoBERTa (각 1 epoch, val·test 재순위) | 약 20시간 |
+| 5 | `ce_ens`, `ranker` | CE 앙상블 β 선택 + MLP ranker 학습과 최종 CSV | 약 1시간 |
 
-- 최종 CSV: TODO `results/sub_v6_mlp-...csv` → `2022140050_final.csv`
-- LLM 문서 확장은 다시 호출하지 않고 `results/llm/expansions.json`을 읽는다. 생성 과정은 `src/llm_expand_ver1.ipynb`, 보낸 프롬프트와 받은 출력은 `results/llm/prompts.jsonl`, `outputs.jsonl`에 있다.
-- 재현 확인: ver6에서 기존 CE 하나로 돌린 결과가 0.85094 제출 파일과 md5까지 같았다(2026-12-17).
+- GPU 연산은 완전히 결정적이지 않아서 다시 학습하면 점수가 소수점 단위로 달라질 수 있다. 제출 CSV를 그대로 확인하려면 A를 쓴다.
+- 이 스크립트를 처음부터 끝까지 한 번에 돌려 보지는 않았다(마감 전 시간 부족). 각 단계는 같은 노트북 코드로 따로 실행해 최종 모델을 만들었고, 일부는 AWS에서 학습했다(아래 표).
+- LLM 문서 확장은 다시 호출하지 않는다. 생성 과정은 `src/llm_expand_ver1.ipynb`에 있다.
+
+### 최종 모델을 학습한 곳
+
+| 모델 | 학습 장소 |
+|---|---|
+| bi-encoder `mix75_e6_aug_twksfd_attn`, `mix75_e6_aug_tsfdwk_attn`, `mix75_e3` | 로컬 5070 Ti |
+| bi-encoder `rand_e6_aug_twksfd_attn`, `mix75_e6_aug_twksfd_ssl0.5`, crossfit `..._cfA`, `..._cfB` | AWS L4 |
+| cross-encoder contriever, ELECTRA, MiniLM-L12 | 로컬 5070 Ti |
+| cross-encoder RoBERTa | AWS L4 |
+| LTR, MLP ranker | 로컬 CPU |
 
 ## 7. 외부 저장소 (Google Drive)
-- TODO: 링크와 내려받을 위치(`results/runs/...`, `results/cache/...`)
-- 올릴 것(예정): bi-encoder 5개와 crossfit 2개의 `best.pt`(각 약 420MB), cross-encoder 멤버들의 `best.pt`와 val/test 쌍 점수, LTR 결과(`val.npz`, `test.npz`, `model.txt`), MLP view 캐시
+- 링크: TODO
+
+| 파일 | 크기 | 내용 | 쓰는 곳 |
+|---|---|---|---|
+| `repro_final.tar` | 2.0 GB | 최종 단계가 읽는 파일 31개: cross-encoder 4개의 `best.pt`·`history.json`·val/test 쌍 점수, LTR 결과(`val.npz`, `test.npz`), MLP 후보·특징 캐시, `results/llm/expansions.json`, 목록 `results/repro_manifest.json`(크기·수정 시각·md5) | `reproduce.sh` |
+| `models_stage1.tar` | 2.9 GB | 1단계 bi-encoder 5개와 crossfit 반쪽 모델 2개의 `best.pt`·`history.json`·`log.txt` | 학습된 모델 공개용 (`reproduce.sh`에는 필요 없음) |
+| `llm_logs.tar.gz` | 33 MB | GPT-4o mini에 보낸 프롬프트와 받은 출력 전체(`prompts.jsonl`, `outputs.jsonl`), 호출 기록(`log.txt`, `meta.json`), 확장 결과(`expansions.json`) | 규칙 확인, `train_all.sh` |
 
 ## 8. 재현성과 규칙
-- 시드: Python, NumPy, PyTorch 모두 42 (`set_seed()`). GPU 연산은 완전히 결정적이지 않아 학습을 다시 하면 소수점 단위로 달라질 수 있다.
+- 시드: Python, NumPy, PyTorch 모두 42 (`random.seed`, `np.random.seed`, `torch.manual_seed`, `torch.cuda.manual_seed_all`). MLP ranker는 CPU에서 시드 5개(42~46)의 점수를 평균한다.
 - 데이터: 과제에서 제공한 파일만 사용했다. test 리뷰는 라벨 없이 자기지도 학습(SSL)에만 썼다(지시사항 허용).
-- 외부 LLM API: GPT-4o mini(`gpt-4o-mini-2024-07-18`)만, 총 866회(상한 1,000회). **카탈로그 메타데이터만** 보냈고 리뷰 텍스트, 요약, 리뷰에서 뽑은 단어는 보내지 않았다. 모든 입력 프롬프트와 출력은 `results/llm/`에 있다.
+- 외부 LLM API: GPT-4o mini(`gpt-4o-mini-2024-07-18`)만, 총 866회(상한 1,000회). **카탈로그 메타데이터만** 보냈고 리뷰 텍스트, 요약, 리뷰에서 뽑은 단어는 보내지 않았다. 모든 입력 프롬프트와 출력은 Drive의 `llm_logs.tar.gz`에 있다.
 
 ## 9. 사용한 사전학습 모델 (Amazon 상품 데이터로 파인튜닝되지 않음을 확인)
 
 | 모델 | 사전학습 / 파인튜닝 데이터 | 쓰임 |
 |---|---|---|
-| `facebook/contriever-msmarco` | Wikipedia, CCNet 비지도 + MS MARCO | bi-encoder, 기존 cross-encoder 초기값 |
+| `facebook/contriever-msmarco` | Wikipedia, CCNet 비지도 + MS MARCO | bi-encoder, cross-encoder 초기값 |
 | `cross-encoder/ms-marco-electra-base` | ELECTRA-Base++(XLNet 사전학습 데이터) + MS MARCO passage 재순위 | cross-encoder 멤버 |
 | `cross-encoder/ms-marco-MiniLM-L12-v2` | MiniLM(Wikipedia, BookCorpus 증류) + MS MARCO | cross-encoder 멤버 |
 | `FacebookAI/roberta-base` | BookCorpus, Wikipedia, CC-News, OpenWebText, Stories (파인튜닝 없음) | cross-encoder 멤버 |
