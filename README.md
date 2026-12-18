@@ -89,12 +89,25 @@ PYTHON=python3.14 bash setup.sh   # 가상환경을 만들 파이썬 지정 (개
 
 두 가지 스크립트가 있다. Kaggle 제출용 csv를 재현하려면 A(reproduce.sh), 학습부터 전부 다시 돌리려면 B(train_all.sh)를 사용한다.
 
-### A. 빠른 재현: `bash reproduce.sh` (약 3분, 제출 CSV와 md5 일치 확인)
+### A. 빠른 재현: `bash reproduce.sh` (최종 단계 약 3~5분 + 처음 한 번 환경 설치, 제출 CSV와 md5 일치 확인)
 1. 5절의 과제 데이터를 `project_release/`에 둔다.
 2. 7절의 [Google Drive](https://drive.google.com/drive/folders/1aLvtoYNZ3nBciu0cYY5x0DPKPyepyqNI?usp=sharing)에서 `repro_final.tar`를 받아 **프로젝트 루트에서** `tar -xf repro_final.tar`로 푼다. `results/` 아래에 학습된 cross-encoder 4개, 그 쌍 점수, LTR 결과, MLP 후보·특징 캐시, LLM 확장 문서가 생긴다.
    - 반드시 tar로 푼다. 캐시 파일 이름에 체크포인트의 수정 시각이 들어 있어서 수정 시각이 바뀌면 캐시를 못 찾는다. `reproduce.sh`가 묶음 목록(`results/repro_manifest.json`)과 크기·수정 시각을 먼저 확인한다.
 3. `bash reproduce.sh` (Windows는 Git Bash. `.venv`가 없으면 `setup.sh`가 먼저 실행된다)
-   - 하는 일: 저장된 쌍 점수로 cross-encoder 앙상블의 β를 val에서 고르고 → MLP ranker를 학습(CPU) → test 추론 → `results/2022140050_final.csv`
+   - 하는 일: 저장된 쌍 점수로 cross-encoder 앙상블의 β를 val에서 고르고 → MLP ranker를 학습(CPU) → MLP로 test 추론 → `results/2022140050_final.csv`
+   - 다시 계산하는 것과 저장된 값을 쓰는 것 (추론 시간의 대부분인 cross-encoder 채점은 저장된 점수를 쓴다):
+
+     | 단계 | `reproduce.sh` | 처음부터 할 때 시간 (5070 Ti) |
+     |---|---|---|
+     | 1단계 bi-encoder 인코딩 (리뷰, 상품 5만 개) | 저장된 결과 사용 | 모델당 수 분~수십 분 |
+     | BM25 + LTR 순위 | 저장된 결과 사용 (`test.npz`) | 약 5분 |
+     | cross-encoder 채점 (test 19,858 query × 후보 50 × 리뷰 5 ≈ 쌍 500만 개, 멤버 4개) | 저장된 쌍 점수 사용 (`test_ce_pairs_*.npy`) | 멤버당 2~5시간 |
+     | cross-encoder 앙상블: 멤버 점수 표준화·평균, val에서 β 선택 | **다시 계산** | 수 초 |
+     | MLP 후보·특징 51개 만들기 | 저장된 캐시 사용 | 수십 분 |
+     | MLP ranker 학습 (크기 3개 × 시드 5개, CPU) | **다시 학습** | 약 2분 |
+     | MLP test 추론 → 상위 10개 → CSV | **다시 계산** | 수 초 |
+
+   - 그래서 이 경로가 보장하는 것은 "Drive의 학습 결과에서 제출 CSV가 정확히 나온다"는 것이다. 체크포인트로 cross-encoder 채점부터 다시 하려면 B의 해당 단계를 실행한다(멤버당 수 시간, GPU 비결정성으로 소수점 단위 차이 가능).
    - 노트북 `src/multi_stage_ver6.ipynb`를 기본 설정 그대로 Run All 해도 같다(설정 셀 `DO`의 기본값이 이 단계만 켜 둔다).
 4. 결과 CSV의 md5가 Kaggle에 낸 파일과 같은지 스크립트가 확인한다: `c1934e2c71d7ca3eede9bd81fde5a76a`
    - 확인한 환경: 저장소를 새로 clone한 폴더에서 위 순서대로 실행(2026-12-18, 로컬 5070 Ti, Python 3.14.6).
